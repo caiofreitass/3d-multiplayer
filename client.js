@@ -4,27 +4,25 @@ const scene = new THREE.Scene()
 
 const camera = new THREE.PerspectiveCamera(
 75,
-window.innerWidth/window.innerHeight,
+window.innerWidth / window.innerHeight,
 0.1,
 1000
 )
 
-const renderer = new THREE.WebGLRenderer()
+const renderer = new THREE.WebGLRenderer({antialias:true})
 
-renderer.setSize(window.innerWidth,window.innerHeight)
+renderer.setSize(window.innerWidth, window.innerHeight)
 
 document.body.appendChild(renderer.domElement)
 
 const light = new THREE.DirectionalLight(0xffffff,1)
-light.position.set(5,10,7)
-
+light.position.set(10,10,5)
 scene.add(light)
 
-const floorGeometry = new THREE.PlaneGeometry(50,50)
-const floorMaterial = new THREE.MeshStandardMaterial({color:0x444444})
+const floorGeo = new THREE.PlaneGeometry(50,50)
+const floorMat = new THREE.MeshStandardMaterial({color:0x444444})
 
-const floor = new THREE.Mesh(floorGeometry,floorMaterial)
-
+const floor = new THREE.Mesh(floorGeo,floorMat)
 floor.rotation.x = -Math.PI/2
 
 scene.add(floor)
@@ -33,13 +31,12 @@ let players = {}
 
 function createPlayer(id,x,z){
 
-const geometry = new THREE.BoxGeometry(1,1,1)
-
-const material = new THREE.MeshStandardMaterial({
+const geo = new THREE.BoxGeometry(1,1,1)
+const mat = new THREE.MeshStandardMaterial({
 color:Math.random()*0xffffff
 })
 
-const cube = new THREE.Mesh(geometry,material)
+const cube = new THREE.Mesh(geo,mat)
 
 cube.position.set(x,0.5,z)
 
@@ -49,7 +46,7 @@ players[id] = cube
 
 }
 
-socket.on("currentPlayers",serverPlayers=>{
+socket.on("currentPlayers", serverPlayers => {
 
 for(let id in serverPlayers){
 
@@ -59,38 +56,39 @@ createPlayer(id,serverPlayers[id].x,serverPlayers[id].z)
 
 })
 
-socket.on("newPlayer",data=>{
+socket.on("newPlayer", data => {
 
 createPlayer(data.id,data.x,data.z)
 
 })
 
-socket.on("playerMoved",data=>{
+socket.on("playerMoved", data => {
+
+if(players[data.id]){
 
 players[data.id].position.x = data.x
 players[data.id].position.z = data.z
 
+}
+
 })
 
-socket.on("playerDisconnected",id=>{
+socket.on("playerDisconnected", id => {
 
 scene.remove(players[id])
 delete players[id]
 
 })
 
-let myPlayer
-
-socket.on("currentPlayers",serverPlayers=>{
-
-myPlayer = players[socket.id]
-
-})
-
 let keys = {}
 
-document.addEventListener("keydown",e=>keys[e.key]=true)
-document.addEventListener("keyup",e=>keys[e.key]=false)
+document.addEventListener("keydown",e=>{
+keys[e.key.toLowerCase()] = true
+})
+
+document.addEventListener("keyup",e=>{
+keys[e.key.toLowerCase()] = false
+})
 
 function update(){
 
@@ -111,8 +109,8 @@ z:player.position.z
 })
 
 camera.position.x = player.position.x
-camera.position.z = player.position.z + 5
-camera.position.y = 5
+camera.position.z = player.position.z + 6
+camera.position.y = 6
 
 camera.lookAt(player.position)
 
@@ -127,5 +125,12 @@ update()
 renderer.render(scene,camera)
 
 }
+
+animate()
+
+renderer.render(scene,camera)
+
+}
+
 
 animate()
